@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-06T15:27:53.895Z",
+  "updated": "2026-12-06T23:57:04.303Z",
   "games": [
     {
       "title": "World of Warships — Starter Pack: Ishizuchi",
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 1233.12,
-        "amountInt": 123312,
+        "amount": 1234.25,
+        "amountInt": 123425,
         "currency": "TRY"
       },
       "expiry": "2026-12-25T19:00:00+01:00",
@@ -46,8 +46,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 126.88,
-        "amountInt": 12688,
+        "amount": 127,
+        "amountInt": 12700,
         "currency": "TRY"
       },
       "expiry": "2026-12-17T10:00:00+01:00",
