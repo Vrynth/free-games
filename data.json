@@ -1,25 +1,19 @@
 {
-  "updated": "2026-12-06T23:57:04.303Z",
+  "updated": "2026-12-07T03:43:20.512Z",
   "games": [
     {
       "title": "World of Warships — Starter Pack: Ishizuchi",
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 1234.25,
-        "amountInt": 123425,
+        "amount": 1234.7,
+        "amountInt": 123470,
         "currency": "TRY"
       },
       "expiry": "2026-12-25T19:00:00+01:00",
       "link": "https://itad.link/01a23d1e-9d04-70b0-b5d9-2efeb4b4caef/?app=dbzvn6",
       "page": "https://isthereanydeal.com/game/world-of-warships-starter-pack-ishizuchi/info/",
-      "assets": {
-        "boxart": "https://assets.isthereanydeal.com/018d937f-65fa-7257-a16c-66ce45b38171/boxart.jpg?t=1796230209",
-        "banner145": "https://assets.isthereanydeal.com/018d937f-65fa-7257-a16c-66ce45b38171/banner145.jpg?t=1796230209",
-        "banner300": "https://assets.isthereanydeal.com/018d937f-65fa-7257-a16c-66ce45b38171/banner300.jpg?t=1796230209",
-        "banner400": "https://assets.isthereanydeal.com/018d937f-65fa-7257-a16c-66ce45b38171/banner400.jpg?t=1796230209",
-        "banner600": "https://assets.isthereanydeal.com/018d937f-65fa-7257-a16c-66ce45b38171/banner600.jpg?t=1796230209"
-      }
+      "image": "images/world-of-warships-starter-pack-ishizuchi.jpg"
     },
     {
       "title": "Strange Antiquities",
@@ -33,32 +27,21 @@
       "expiry": "2026-12-10T17:00:00+01:00",
       "link": "https://itad.link/01989e70-b8ab-716e-9614-318a18ddb84e/?app=dbzvn6",
       "page": "https://isthereanydeal.com/game/strange-antiquities/info/",
-      "assets": {
-        "boxart": "https://assets.isthereanydeal.com/018fa560-b009-7105-81ce-ac985ee1ea3c/boxart.jpg?t=1794849639",
-        "banner145": "https://assets.isthereanydeal.com/018fa560-b009-7105-81ce-ac985ee1ea3c/banner145.jpg?t=1794849639",
-        "banner300": "https://assets.isthereanydeal.com/018fa560-b009-7105-81ce-ac985ee1ea3c/banner300.jpg?t=1794849639",
-        "banner400": "https://assets.isthereanydeal.com/018fa560-b009-7105-81ce-ac985ee1ea3c/banner400.jpg?t=1794849639",
-        "banner600": "https://assets.isthereanydeal.com/018fa560-b009-7105-81ce-ac985ee1ea3c/banner600.jpg?t=1794849639"
-      }
+      "image": "images/strange-antiquities.jpg"
     },
     {
       "title": "Edge of Memories - Legacy Costume Pack",
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 127,
-        "amountInt": 12700,
+        "amount": 127.04,
+        "amountInt": 12704,
         "currency": "TRY"
       },
       "expiry": "2026-12-17T10:00:00+01:00",
       "link": "https://itad.link/01a23b2f-e066-7083-817b-d987c21dcc56/?app=dbzvn6",
       "page": "https://isthereanydeal.com/game/edge-of-memories-legacy-costume-pack/info/",
-      "assets": {
-        "banner145": "https://assets.isthereanydeal.com/01a23b2f-e062-71c0-b25d-0034301149eb/banner145.jpg?t=1796290232",
-        "banner300": "https://assets.isthereanydeal.com/01a23b2f-e062-71c0-b25d-0034301149eb/banner300.jpg?t=1796290233",
-        "banner400": "https://assets.isthereanydeal.com/01a23b2f-e062-71c0-b25d-0034301149eb/banner400.jpg?t=1796290233",
-        "banner600": "https://assets.isthereanydeal.com/01a23b2f-e062-71c0-b25d-0034301149eb/banner600.jpg?t=1796290234"
-      }
+      "image": "images/edge-of-memories-legacy-costume-pack.jpg"
     },
     {
       "title": "MAFIA HOTEL",
@@ -72,13 +55,7 @@
       "expiry": "2026-12-07T07:13:00+01:00",
       "link": "https://itad.link/01a08352-6b36-732e-b22b-5a10be1e1529/?app=dbzvn6",
       "page": "https://isthereanydeal.com/game/mafia-hotel/info/",
-      "assets": {
-        "boxart": "https://assets.isthereanydeal.com/01a035e5-5d04-73a2-9084-34bc6706c497/boxart.jpg?t=1796474714",
-        "banner145": "https://assets.isthereanydeal.com/01a035e5-5d04-73a2-9084-34bc6706c497/banner145.jpg?t=1796474714",
-        "banner300": "https://assets.isthereanydeal.com/01a035e5-5d04-73a2-9084-34bc6706c497/banner300.jpg?t=1796474714",
-        "banner400": "https://assets.isthereanydeal.com/01a035e5-5d04-73a2-9084-34bc6706c497/banner400.jpg?t=1796474714",
-        "banner600": "https://assets.isthereanydeal.com/01a035e5-5d04-73a2-9084-34bc6706c497/banner600.jpg?t=1796474715"
-      }
+      "image": "images/mafia-hotel.jpg"
     },
     {
       "title": "TrayCade",
@@ -92,7 +69,7 @@
       "expiry": null,
       "link": "https://itad.link/01a187ad-2368-72dd-afc8-0c82c317116b/?app=dbzvn6",
       "page": "https://isthereanydeal.com/game/traycade/info/",
-      "assets": {}
+      "image": null
     }
   ]
 }
