@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ganimet Salonu · Şu an ücretsiz oyunlar</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#efe6d2;--gold:#d9b45c;--ember:#e8743b;--vig:.38}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#0b0d1f;color:var(--ink);font:500 18px "Cormorant Garamond",serif}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0d1f;color:var(--ink);font:400 14px "JetBrains Mono",monospace}
 #bg{position:fixed;inset:0;background:url(arkaplan.jpg) center/cover,radial-gradient(ellipse at 30% 20%,#33205f,#0b0d1f 70%)}
 #bg video{width:100%;height:100%;object-fit:cover}
 #gl{position:fixed;inset:0;width:100%;height:100%}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(4,5,16,var(--vig)) 100%)}
 #top{position:fixed;top:22px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:center;gap:16px}
-#top b{font:700 20px Cinzel,serif;letter-spacing:.04em}
+#top b{font:800 17px "JetBrains Mono",monospace}
 #filters{display:flex;gap:8px;flex-wrap:wrap}
 #filters button,.nav{font:inherit;color:var(--ink);background:rgba(11,13,31,.45);border:1px solid rgba(217,180,92,.45);cursor:pointer;backdrop-filter:blur(6px)}
 #filters button{border-radius:99px;padding:3px 14px}
@@ -22,12 +22,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0d1f;color:var(--in
 .nav{position:fixed;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;font-size:22px}
 #prev{left:calc(50% - .225*100vh - 76px)}#next{left:calc(50% + .225*100vh + 28px)}
 button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-#info{position:fixed;left:0;right:0;top:79%;text-align:center;padding:0 20px;animation:in .35s}
+#info{position:fixed;left:0;right:0;top:77%;display:flex;justify-content:center;padding:0 20px}
+.panel{max-width:min(720px,90vw);text-align:center;padding:16px 30px 18px;border-radius:14px;background:rgba(12,9,36,.42);backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(255,255,255,.15);box-shadow:0 10px 40px rgba(0,0,0,.35);animation:in .35s}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
-#info h1{font:700 clamp(1.3rem,2.6vw,2.2rem)/1.1 Cinzel,serif;margin:0 0 6px;text-shadow:0 2px 14px #000}
-#info p{margin:0 0 10px;text-shadow:0 1px 8px #000}
-.was{text-decoration:line-through;opacity:.75}.soon{color:var(--ember);font-weight:600}
-#info a{color:#1a1230;background:var(--gold);padding:6px 22px;border-radius:99px;text-decoration:none;font-weight:600}
+.panel h1{font:800 clamp(1rem,1.7vw,1.5rem)/1.25 "JetBrains Mono",monospace;margin:0 0 10px}
+.price{display:flex;gap:14px;justify-content:center;align-items:baseline;margin-bottom:6px}
+.was{font-size:1.6rem;font-weight:600;text-decoration:line-through;text-decoration-thickness:2px}
+.free{color:var(--gold);font-weight:800}
+.meta{margin:0 0 14px;opacity:.85}.soon{color:var(--ember);font-weight:600}
+.panel a{color:#1a1230;background:var(--gold);padding:7px 22px;border-radius:99px;text-decoration:none;font-weight:600}
 #stamp{position:fixed;left:28px;bottom:18px;font-size:14px;opacity:.6}
 </style>
 </head>
@@ -56,7 +59,7 @@ void main(){
  float wx=.84*a*sin(th)/sin(1.25);
  float wy=s.y*1.1*cos(th);
  float kc=floor(pos+.5);
- vec4 o=vec4(0.);
+ vec4 o=vec4(0.);float glow=0.;
  for(int j=-4;j<=4;j++){
   float k=kc+float(j), w=max(0.,1.-abs(k-pos));
   vec2 l=vec2(wx-(k-pos)*1.25,wy);
@@ -68,6 +71,7 @@ void main(){
   vec3 L=vec3(t*l,D-t*D)*R;
   vec2 q=abs(L.xy)-vec2(.45,.5);
   float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.05;
+  glow=max(glow,exp(-max(d,0.)*6.)*mix(.1,1.,w));
   float al=1.-smoothstep(-.003,.006,d);
   if(al>0.){
    float c=mod(k,n);
@@ -79,6 +83,9 @@ void main(){
    o=vec4(col*al,al);break;
   }
  }
+ float c0=mod(kc,n);
+ vec3 tc=texture2D(tex,(vec2(mod(c0,cols),floor(c0/cols))+.5)/vec2(cols,rows)).rgb;
+ if(o.a<=0.)o=vec4(mix(vec3(.5,.6,1.),tc*1.8,.5)*glow*.8,glow*.3);
  gl_FragColor=o;
 }`;
 function sh(t,src){const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x}
@@ -99,8 +106,9 @@ function atlas(){
     if(im&&im.naturalWidth){const k=Math.max(CW/im.naturalWidth,CH/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
       x.drawImage(im,ox+(CW-w)/2,oy+(CH-h)/2,w,h);}
     else{const gr=x.createLinearGradient(ox,oy,ox+CW,oy+CH);gr.addColorStop(0,"#3a2370");gr.addColorStop(1,"#14122e");
-      x.fillStyle=gr;x.fillRect(ox,oy,CW,CH);x.fillStyle="#efe6d2";x.font="700 34px Cinzel,serif";x.textAlign="center";
-      x.fillText(g.title.slice(0,22),ox+CW/2,oy+CH/2,CW-40);}
+      x.fillStyle=gr;x.fillRect(ox,oy,CW,CH);x.fillStyle="#efe6d2";x.font="800 30px 'JetBrains Mono',monospace";x.textAlign="center";
+      const ls=[];let ln="";g.title.split(" ").forEach(w=>{const t=(ln+" "+w).trim();if(x.measureText(t).width>CW-60&&ln){ls.push(ln);ln=w}else ln=t});ls.push(ln);
+      ls.slice(0,4).forEach((l,j)=>x.fillText(l,ox+CW/2,oy+CH/2+(j-(ls.length-1)/2)*40));}
   });
   gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
 }
@@ -109,8 +117,8 @@ function left(iso){if(!iso)return{t:"Bitiş tarihi belli değil"};const d=Math.c
 function showInfo(){
   const g=list[mod(tgt,list.length)];if(!g){$("info").innerHTML="<h1>Şu an ücretsiz oyun yok</h1>";return}
   const t=left(g.expiry),p=g.regular?new Intl.NumberFormat("tr-TR",{style:"currency",currency:g.regular.currency}).format(g.regular.amount):"";
-  const e=$("info");e.style.animation="none";e.offsetWidth;e.style.animation="";
-  e.innerHTML=`<h1>${esc(g.title)}</h1><p>${esc(g.shop)}${p?` · <span class="was">${esc(p)}</span>`:""} · <span class="${t.s?"soon":""}">${esc(t.t)}</span></p><a href="${esc(g.link||g.page)}" target="_blank" rel="noopener">Mağazada aç</a>`;
+  const e=$("info");
+  e.innerHTML=`<div class="panel"><h1>${esc(g.title)}</h1><div class="price">${p?`<span class="was">${esc(p)}</span>`:""}<span class="free">Şimdi bedava</span></div><p class="meta">${esc(g.shop)} · <span class="${t.s?"soon":""}">${esc(t.t)}</span></p><a href="${esc(g.link||g.page)}" target="_blank" rel="noopener">Mağazada aç</a></div>`;
 }
 function go(d){if(list.length){tgt+=d;showInfo()}}
 function setShop(s){shop=s;list=all.filter(g=>s=="Hepsi"||g.shop==s);tgt=pos=0;atlas();showInfo();
@@ -139,8 +147,9 @@ let last=performance.now();
 })(last);
 
 fetch("data.json").then(r=>r.json()).then(async d=>{
+  await document.fonts.load('800 30px "JetBrains Mono"').catch(()=>{});
   all=d.games.map((g,i)=>({...g,i})).filter(g=>left(g.expiry).t!="x"&&(!g.expiry||new Date(g.expiry)>Date.now()));
-  imgs=await Promise.all(d.games.map(g=>new Promise(r=>{if(!g.image)return r(null);const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=g.image})));
+  imgs=await Promise.all(d.games.map(g=>new Promise(r=>{if(!g.image)return r(null);const im=new Image();im.onload=()=>r(im);im.onerror=()=>{console.warn("Görsel yüklenemedi:",g.image);r(null)};im.src=g.image})));
   $("stamp").textContent="Son güncelleme: "+new Date(d.updated).toLocaleString("tr-TR");
   $("filters").innerHTML=["Hepsi",...new Set(all.map(g=>g.shop))].map(s=>`<button>${esc(s)}</button>`).join("");
   $("filters").onclick=e=>{if(e.target.tagName=="BUTTON")setShop(e.target.textContent)};
