@@ -26,7 +26,7 @@ const urls = (o, out = []) => {
   return out;
 };
 const candidates = (a = {}) => {
-  const pref = ["banner600", "banner400", "boxart", "banner300", "banner145"];
+  const pref = ["boxart", "banner600", "banner400", "banner300", "banner145"];
   return [...new Set([...pref.flatMap((k) => urls(a[k])), ...urls(a)])];
 };
 
@@ -57,8 +57,10 @@ for (const g of list.slice(0, 25)) {
       const ct = r.headers.get("content-type") || "";
       if (!r.ok || !ct.startsWith("image/")) { console.log("görsel alınamadı:", g.title, r.status, ct); continue; }
       const ext = ct.includes("png") ? "png" : ct.includes("webp") ? "webp" : "jpg";
-      image = `images/${g.slug}.${ext}`;
-      await writeFile(image, Buffer.from(await r.arrayBuffer()));
+      const buf = Buffer.from(await r.arrayBuffer());
+      await writeFile(`images/${g.slug}.${ext}`, buf);
+      // Görseli data.json'un içine gömüyoruz: ayrı dosya/klasör commit'i gerekmesin
+      image = `data:${ct.split(";")[0]};base64,${buf.toString("base64")}`;
       saved++;
       break;
     } catch (e) { console.log("hata:", g.title, e.message); }
