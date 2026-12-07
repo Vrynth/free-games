@@ -103,8 +103,8 @@ function atlas(){
   const x=c.getContext("2d");
   list.forEach((g,i)=>{
     const ox=(i%COLS)*CW, oy=Math.floor(i/COLS)*CH, im=imgs[g.i];
-    if(im&&im.naturalWidth){const k=Math.max(CW/im.naturalWidth,CH/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
-      x.drawImage(im,ox+(CW-w)/2,oy+(CH-h)/2,w,h);}
+    if(im&&im.naturalWidth){x.save();x.beginPath();x.rect(ox,oy,CW,CH);x.clip();const k=Math.max(CW/im.naturalWidth,CH/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
+      x.drawImage(im,ox+(CW-w)/2,oy+(CH-h)/2,w,h);x.restore();}
     else{const gr=x.createLinearGradient(ox,oy,ox+CW,oy+CH);gr.addColorStop(0,"#3a2370");gr.addColorStop(1,"#14122e");
       x.fillStyle=gr;x.fillRect(ox,oy,CW,CH);x.fillStyle="#efe6d2";x.font="800 30px 'JetBrains Mono',monospace";x.textAlign="center";
       const ls=[];let ln="";g.title.split(" ").forEach(w=>{const t=(ln+" "+w).trim();if(x.measureText(t).width>CW-60&&ln){ls.push(ln);ln=w}else ln=t});ls.push(ln);
@@ -149,7 +149,7 @@ let last=performance.now();
 fetch("data.json").then(r=>r.json()).then(async d=>{
   await document.fonts.load('800 30px "JetBrains Mono"').catch(()=>{});
   all=d.games.map((g,i)=>({...g,i})).filter(g=>left(g.expiry).t!="x"&&(!g.expiry||new Date(g.expiry)>Date.now()));
-  imgs=await Promise.all(d.games.map(g=>new Promise(r=>{if(!g.image)return r(null);const im=new Image();im.onload=()=>r(im);im.onerror=()=>{console.warn("Görsel yüklenemedi:",g.image);r(null)};im.src=g.image})));
+  imgs=await Promise.all(d.games.map(g=>new Promise(r=>{if(!g.image)return r(null);const im=new Image();im.onload=()=>r(im);im.onerror=()=>{console.warn("Görsel yüklenemedi:",String(g.image).slice(0,60));r(null)};im.src=g.image})));
   $("stamp").textContent="Son güncelleme: "+new Date(d.updated).toLocaleString("tr-TR");
   $("filters").innerHTML=["Hepsi",...new Set(all.map(g=>g.shop))].map(s=>`<button>${esc(s)}</button>`).join("");
   $("filters").onclick=e=>{if(e.target.tagName=="BUTTON")setShop(e.target.textContent)};
