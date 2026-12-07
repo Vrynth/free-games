@@ -3,81 +3,149 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Şu an ücretsiz oyunlar</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<title>Ganimet Salonu · Şu an ücretsiz oyunlar</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f6;--ink:#1b2233;--mute:#5d667a;--line:#d3d9e4;--accent:#2f5bff;--warn:#c2410c}
-@media(prefers-color-scheme:dark){:root{--bg:#12151d;--ink:#e8ecf5;--mute:#98a2b8;--line:#272d3b;--accent:#7b97ff;--warn:#fb923c}}
+:root{--ink:#efe6d2;--gold:#d9b45c;--ember:#e8743b;--vig:.38}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:48px 20px 80px}
-h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;font-weight:800;margin:0 0 8px;letter-spacing:-.02em}
-.sub{color:var(--mute);margin:0 0 28px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.filters button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer}
-.filters button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-.filters button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.row{display:grid;grid-template-columns:120px 1fr auto;gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
-.row img{width:120px;height:56px;object-fit:cover;border-radius:6px;background:var(--line)}
-.row h2{font-size:1.1rem;margin:0}
-.meta{color:var(--mute);font-size:.9rem}
-.left{font-weight:600;text-align:right;white-space:nowrap}
-.was{display:block;font-weight:400;color:var(--mute);text-decoration:line-through;font-size:.95rem}.left.soon{color:var(--warn)}
-a.get{color:var(--accent);font-weight:600;text-decoration:none}
-a.get:hover{text-decoration:underline}
-@media(max-width:560px){.row{grid-template-columns:80px 1fr}.row img{width:80px;height:48px}.left{grid-column:2;text-align:left}}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0d1f;color:var(--ink);font:500 18px "Cormorant Garamond",serif}
+#bg{position:fixed;inset:0;background:url(arkaplan.jpg) center/cover,radial-gradient(ellipse at 30% 20%,#33205f,#0b0d1f 70%)}
+#bg video{width:100%;height:100%;object-fit:cover}
+#gl{position:fixed;inset:0;width:100%;height:100%}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(4,5,16,var(--vig)) 100%)}
+#top{position:fixed;top:22px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+#top b{font:700 20px Cinzel,serif;letter-spacing:.04em}
+#filters{display:flex;gap:8px;flex-wrap:wrap}
+#filters button,.nav{font:inherit;color:var(--ink);background:rgba(11,13,31,.45);border:1px solid rgba(217,180,92,.45);cursor:pointer;backdrop-filter:blur(6px)}
+#filters button{border-radius:99px;padding:3px 14px}
+#filters button[aria-pressed=true]{background:var(--gold);color:#1a1230}
+.nav{position:fixed;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;font-size:22px}
+#prev{left:calc(50% - .225*100vh - 76px)}#next{left:calc(50% + .225*100vh + 28px)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#info{position:fixed;left:0;right:0;top:79%;text-align:center;padding:0 20px;animation:in .35s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+#info h1{font:700 clamp(1.3rem,2.6vw,2.2rem)/1.1 Cinzel,serif;margin:0 0 6px;text-shadow:0 2px 14px #000}
+#info p{margin:0 0 10px;text-shadow:0 1px 8px #000}
+.was{text-decoration:line-through;opacity:.75}.soon{color:var(--ember);font-weight:600}
+#info a{color:#1a1230;background:var(--gold);padding:6px 22px;border-radius:99px;text-decoration:none;font-weight:600}
+#stamp{position:fixed;left:28px;bottom:18px;font-size:14px;opacity:.6}
 </style>
 </head>
 <body>
-<main>
-  <h1 id="title">Yükleniyor…</h1>
-  <p class="sub" id="sub"></p>
-  <div class="filters" id="filters"></div>
-  <div id="list"></div>
-</main>
+<div id="bg"><video autoplay muted loop playsinline><source src="arkaplan.mp4"><source src="arkaplan.webm"></video></div>
+<canvas id="gl"></canvas><div id="vig"></div>
+<div id="top"><b>Ganimet Salonu</b><div id="filters"></div></div>
+<button class="nav" id="prev" aria-label="Önceki">‹</button><button class="nav" id="next" aria-label="Sonraki">›</button>
+<div id="info"></div><div id="stamp"></div>
 <script>
-const $ = (id) => document.getElementById(id);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let all = [], shop = "Hepsi";
+const COLS=5, CW=512, CH=563, $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mod=(a,b)=>((a%b)+b)%b;
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let all=[],imgs=[],list=[],shop="Hepsi",tgt=0,pos=0,rows=1;
+const mt={x:0,y:0},m={x:0,y:0};
 
-function daysLeft(iso) {
-  if (!iso) return { text: "Bitiş tarihi belli değil", soon: false };
-  const d = Math.ceil((new Date(iso) - Date.now()) / 864e5);
-  if (d < 0) return null;
-  if (d === 0) return { text: "Bugün bitiyor", soon: true };
-  return { text: d + " gün kaldı", soon: d <= 2 };
+const gl=$("gl").getContext("webgl",{alpha:true,premultipliedAlpha:true});
+const VS="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+const FS=`precision highp float;
+uniform vec2 res,mouse;uniform float pos,n,cols,rows;uniform sampler2D tex;
+void main(){
+ float a=res.x/res.y;
+ vec2 s=(gl_FragCoord.xy*2.-res)/res.y;
+ float th=s.x/a*1.25;
+ float wx=.84*a*sin(th)/sin(1.25);
+ float wy=s.y*1.1*cos(th);
+ float kc=floor(pos+.5);
+ vec4 o=vec4(0.);
+ for(int j=-4;j<=4;j++){
+  float k=kc+float(j), w=max(0.,1.-abs(k-pos));
+  vec2 l=vec2(wx-(k-pos)*1.25,wy);
+  float ay=mouse.x*.3*w, ax=-mouse.y*.22*w;
+  mat3 Rx=mat3(1,0,0, 0,cos(ax),sin(ax), 0,-sin(ax),cos(ax));
+  mat3 Ry=mat3(cos(ay),0,-sin(ay), 0,1,0, sin(ay),0,cos(ay));
+  mat3 R=Rx*Ry; vec3 nn=R[2]; float D=4.;
+  float t=nn.z*D/(nn.z*D-nn.x*l.x-nn.y*l.y);
+  vec3 L=vec3(t*l,D-t*D)*R;
+  vec2 q=abs(L.xy)-vec2(.45,.5);
+  float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.05;
+  float al=1.-smoothstep(-.003,.006,d);
+  if(al>0.){
+   float c=mod(k,n);
+   vec2 cc=vec2(mod(c,cols),floor(c/cols));
+   vec2 uv=clamp(vec2(L.x+.5,.5-L.y/1.1),.003,.997);
+   vec3 col=texture2D(tex,(cc+uv)/vec2(cols,rows)).rgb*mix(.5,1.,w);
+   col+=.22*w*smoothstep(.9,0.,distance(L.xy,mouse*.5))*vec3(1.,.92,.75);
+   col=mix(col,vec3(.85,.7,.36),smoothstep(-.014,-.004,d)*mix(.35,.9,w));
+   o=vec4(col*al,al);break;
+  }
+ }
+ gl_FragColor=o;
+}`;
+function sh(t,src){const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x}
+const pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pg);gl.useProgram(pg);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const ap=gl.getAttribLocation(pg,"p");gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(pg,n), tex=gl.createTexture();
+gl.bindTexture(gl.TEXTURE_2D,tex);
+[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(f=>gl.texParameteri(gl.TEXTURE_2D,f,gl.LINEAR));
+[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(f=>gl.texParameteri(gl.TEXTURE_2D,f,gl.CLAMP_TO_EDGE));
+
+function atlas(){
+  rows=Math.max(1,Math.ceil(list.length/COLS));
+  const c=document.createElement("canvas");c.width=COLS*CW;c.height=rows*CH;
+  const x=c.getContext("2d");
+  list.forEach((g,i)=>{
+    const ox=(i%COLS)*CW, oy=Math.floor(i/COLS)*CH, im=imgs[g.i];
+    if(im&&im.naturalWidth){const k=Math.max(CW/im.naturalWidth,CH/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
+      x.drawImage(im,ox+(CW-w)/2,oy+(CH-h)/2,w,h);}
+    else{const gr=x.createLinearGradient(ox,oy,ox+CW,oy+CH);gr.addColorStop(0,"#3a2370");gr.addColorStop(1,"#14122e");
+      x.fillStyle=gr;x.fillRect(ox,oy,CW,CH);x.fillStyle="#efe6d2";x.font="700 34px Cinzel,serif";x.textAlign="center";
+      x.fillText(g.title.slice(0,22),ox+CW/2,oy+CH/2,CW-40);}
+  });
+  gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
 }
-function img(a = {}) { return a.banner300 || a.banner400 || a.banner145 || a.boxart || a.banner600 || ""; }
-
-function render() {
-  const rows = all.filter((g) => shop === "Hepsi" || g.shop === shop);
-  $("list").innerHTML = rows.map((g) => {
-    const t = daysLeft(g.expiry);
-    const price = g.regular ? new Intl.NumberFormat("tr-TR", { style: "currency", currency: g.regular.currency }).format(g.regular.amount) : "";
-    return `<div class="row">
-      ${img(g.assets) ? `<img src="${esc(img(g.assets))}" alt="" loading="lazy">` : "<div></div>"}
-      <div><h2>${esc(g.title)}</h2>
-        <div class="meta">${esc(g.shop)}</div>
-        <a class="get" href="${esc(g.link || g.page)}" target="_blank" rel="noopener">Mağazada aç</a></div>
-      <div class="left ${t.soon ? "soon" : ""}">${price ? `<span class="was">${esc(price)}</span>` : ""}${esc(t.text)}</div></div>`;
-  }).join("") || "<p class='meta'>Bu mağazada şu an ücretsiz oyun yok.</p>";
+function left(iso){if(!iso)return{t:"Bitiş tarihi belli değil"};const d=Math.ceil((new Date(iso)-Date.now())/864e5);
+  return d<=0?{t:"Bugün bitiyor",s:1}:{t:d+" gün kaldı",s:d<=2}}
+function showInfo(){
+  const g=list[mod(tgt,list.length)];if(!g){$("info").innerHTML="<h1>Şu an ücretsiz oyun yok</h1>";return}
+  const t=left(g.expiry),p=g.regular?new Intl.NumberFormat("tr-TR",{style:"currency",currency:g.regular.currency}).format(g.regular.amount):"";
+  const e=$("info");e.style.animation="none";e.offsetWidth;e.style.animation="";
+  e.innerHTML=`<h1>${esc(g.title)}</h1><p>${esc(g.shop)}${p?` · <span class="was">${esc(p)}</span>`:""} · <span class="${t.s?"soon":""}">${esc(t.t)}</span></p><a href="${esc(g.link||g.page)}" target="_blank" rel="noopener">Mağazada aç</a>`;
 }
+function go(d){if(list.length){tgt+=d;showInfo()}}
+function setShop(s){shop=s;list=all.filter(g=>s=="Hepsi"||g.shop==s);tgt=pos=0;atlas();showInfo();
+  [...$("filters").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent==s))}
 
-fetch("data.json").then((r) => r.json()).then((d) => {
-  all = d.games.filter((g) => daysLeft(g.expiry));
-  $("title").textContent = all.length + " oyun şu an ücretsiz";
-  $("sub").textContent = "Son güncelleme: " + new Date(d.updated).toLocaleString("tr-TR");
-  const shops = ["Hepsi", ...new Set(all.map((g) => g.shop))];
-  $("filters").innerHTML = shops.map((s) => `<button aria-pressed="${s === shop}">${esc(s)}</button>`).join("");
-  $("filters").onclick = (e) => {
-    if (e.target.tagName !== "BUTTON") return;
-    shop = e.target.textContent;
-    [...$("filters").children].forEach((b) => b.setAttribute("aria-pressed", b.textContent === shop));
-    render();
-  };
-  render();
-}).catch(() => { $("title").textContent = "Veri yüklenemedi"; $("sub").textContent = "data.json bulunamadı. Önce GitHub Actions'ı bir kez çalıştır."; });
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
+addEventListener("keydown",e=>{if(e.key=="ArrowLeft")go(-1);if(e.key=="ArrowRight")go(1)});
+let lock=0;addEventListener("wheel",e=>{if(performance.now()<lock)return;const d=e.deltaY+e.deltaX;if(Math.abs(d)>10){go(d>0?1:-1);lock=performance.now()+350}},{passive:true});
+addEventListener("pointermove",e=>{mt.x=(e.clientX/innerWidth-.5)*2;mt.y=-(e.clientY/innerHeight-.5)*2});
+$("gl").onclick=e=>{const x=e.clientX/innerWidth;if(x<.25)go(-1);else if(x>.75)go(1)};
+
+let last=performance.now();
+(function frame(now){
+  const dt=Math.min(.05,(now-last)/1e3);last=now;
+  const dpr=Math.min(devicePixelRatio||1,2),W=innerWidth*dpr|0,H=innerHeight*dpr|0;
+  if($("gl").width!=W||$("gl").height!=H){$("gl").width=W;$("gl").height=H}
+  pos+=(tgt-pos)*(1-Math.exp(-dt*7));
+  const k=1-Math.exp(-dt*6);m.x+=(mt.x-m.x)*k;m.y+=(mt.y-m.y)*k;
+  gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  if(list.length){
+    gl.uniform2f(U("res"),W,H);gl.uniform2f(U("mouse"),calm?0:m.x,calm?0:m.y);
+    gl.uniform1f(U("pos"),pos);gl.uniform1f(U("n"),list.length);gl.uniform1f(U("cols"),COLS);gl.uniform1f(U("rows"),rows);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }
+  requestAnimationFrame(frame);
+})(last);
+
+fetch("data.json").then(r=>r.json()).then(async d=>{
+  all=d.games.map((g,i)=>({...g,i})).filter(g=>left(g.expiry).t!="x"&&(!g.expiry||new Date(g.expiry)>Date.now()));
+  imgs=await Promise.all(d.games.map(g=>new Promise(r=>{if(!g.image)return r(null);const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=g.image})));
+  $("stamp").textContent="Son güncelleme: "+new Date(d.updated).toLocaleString("tr-TR");
+  $("filters").innerHTML=["Hepsi",...new Set(all.map(g=>g.shop))].map(s=>`<button>${esc(s)}</button>`).join("");
+  $("filters").onclick=e=>{if(e.target.tagName=="BUTTON")setShop(e.target.textContent)};
+  setShop("Hepsi");
+}).catch(()=>{$("info").innerHTML="<h1>Veri yüklenemedi</h1><p>data.json bulunamadı.</p>"});
 </script>
 </body>
 </html>
