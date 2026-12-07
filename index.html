@@ -6,7 +6,7 @@
 <title>Ganimet Salonu · Şu an ücretsiz oyunlar</title>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#efe6d2;--gold:#d9b45c;--ember:#e8743b;--vig:.38}
+:root{--ink:#f2f0ff;--cy:#7df9ff;--vi:#b07bff;--lime:#b6ff4a;--ember:#ff5fa2;--vig:.38}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0d1f;color:var(--ink);font:400 14px "JetBrains Mono",monospace}
 #bg{position:fixed;inset:0;background:url(arkaplan.jpg) center/cover,radial-gradient(ellipse at 30% 20%,#33205f,#0b0d1f 70%)}
@@ -16,21 +16,21 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0d1f;color:var(--in
 #top{position:fixed;top:22px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:center;gap:16px}
 #top b{font:800 17px "JetBrains Mono",monospace}
 #filters{display:flex;gap:8px;flex-wrap:wrap}
-#filters button,.nav{font:inherit;color:var(--ink);background:rgba(11,13,31,.45);border:1px solid rgba(217,180,92,.45);cursor:pointer;backdrop-filter:blur(6px)}
+#filters button,.nav{font:inherit;color:var(--ink);background:rgba(11,13,31,.45);border:1px solid rgba(125,249,255,.5);cursor:pointer;backdrop-filter:blur(6px)}
 #filters button{border-radius:99px;padding:3px 14px}
-#filters button[aria-pressed=true]{background:var(--gold);color:#1a1230}
+#filters button[aria-pressed=true]{background:linear-gradient(135deg,var(--cy),var(--vi));border-color:transparent;color:#0d0a2a}
 .nav{position:fixed;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;font-size:22px}
 #prev{left:calc(50% - .225*100vh - 76px)}#next{left:calc(50% + .225*100vh + 28px)}
-button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-#info{position:fixed;left:0;right:0;top:77%;display:flex;justify-content:center;padding:0 20px}
-.panel{max-width:min(720px,90vw);text-align:center;padding:16px 30px 18px;border-radius:14px;background:rgba(12,9,36,.42);backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(255,255,255,.15);box-shadow:0 10px 40px rgba(0,0,0,.35);animation:in .35s}
+button:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+#info{position:fixed;left:0;right:0;top:75%;display:flex;justify-content:center;padding:0 20px}
+.panel{max-width:min(720px,90vw);text-align:center;padding:16px 30px 18px;border-radius:14px;background:rgba(20,10,60,.4);backdrop-filter:blur(16px) saturate(1.3);border:1px solid rgba(255,255,255,.15);box-shadow:0 10px 40px rgba(0,0,0,.35);animation:in .35s}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 .panel h1{font:800 clamp(1rem,1.7vw,1.5rem)/1.25 "JetBrains Mono",monospace;margin:0 0 10px}
 .price{display:flex;gap:14px;justify-content:center;align-items:baseline;margin-bottom:6px}
 .was{font-size:1.6rem;font-weight:600;text-decoration:line-through;text-decoration-thickness:2px}
-.free{color:var(--gold);font-weight:800}
+.free{color:var(--lime);font-weight:800}
 .meta{margin:0 0 14px;opacity:.85}.soon{color:var(--ember);font-weight:600}
-.panel a{color:#1a1230;background:var(--gold);padding:7px 22px;border-radius:99px;text-decoration:none;font-weight:600}
+.panel a{color:#0d0a2a;background:linear-gradient(135deg,var(--cy),var(--vi));padding:7px 22px;border-radius:99px;text-decoration:none;font-weight:600}
 #stamp{position:fixed;left:28px;bottom:18px;font-size:14px;opacity:.6}
 </style>
 </head>
@@ -41,7 +41,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 <button class="nav" id="prev" aria-label="Önceki">‹</button><button class="nav" id="next" aria-label="Sonraki">›</button>
 <div id="info"></div><div id="stamp"></div>
 <script>
-const COLS=5, CW=512, CH=563, $=id=>document.getElementById(id);
+const COLS=5, CW=512, CH=512, $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mod=(a,b)=>((a%b)+b)%b;
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -57,7 +57,7 @@ void main(){
  vec2 s=(gl_FragCoord.xy*2.-res)/res.y;
  float th=s.x/a*1.25;
  float wx=.84*a*sin(th)/sin(1.25);
- float wy=s.y*1.1*cos(th);
+ float wy=s.y*1.14*cos(th);
  float kc=floor(pos+.5);
  vec4 o=vec4(0.);float glow=0.;
  for(int j=-4;j<=4;j++){
@@ -69,23 +69,22 @@ void main(){
   mat3 R=Rx*Ry; vec3 nn=R[2]; float D=4.;
   float t=nn.z*D/(nn.z*D-nn.x*l.x-nn.y*l.y);
   vec3 L=vec3(t*l,D-t*D)*R;
-  vec2 q=abs(L.xy)-vec2(.45,.5);
+  vec2 q=abs(L.xy)-vec2(.45);
   float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.05;
-  glow=max(glow,exp(-max(d,0.)*6.)*mix(.1,1.,w));
+  glow=max(glow,exp(-max(d,0.)*2.6)*mix(.12,1.,w));
   float al=1.-smoothstep(-.003,.006,d);
   if(al>0.){
    float c=mod(k,n);
    vec2 cc=vec2(mod(c,cols),floor(c/cols));
-   vec2 uv=clamp(vec2(L.x+.5,.5-L.y/1.1),.003,.997);
+   vec2 uv=clamp(vec2(L.x+.5,.5-L.y),.003,.997);
    vec3 col=texture2D(tex,(cc+uv)/vec2(cols,rows)).rgb*mix(.5,1.,w);
    col+=.22*w*smoothstep(.9,0.,distance(L.xy,mouse*.5))*vec3(1.,.92,.75);
-   col=mix(col,vec3(.85,.7,.36),smoothstep(-.014,-.004,d)*mix(.35,.9,w));
    o=vec4(col*al,al);break;
   }
  }
  float c0=mod(kc,n);
  vec3 tc=texture2D(tex,(vec2(mod(c0,cols),floor(c0/cols))+.5)/vec2(cols,rows)).rgb;
- if(o.a<=0.)o=vec4(mix(vec3(.5,.6,1.),tc*1.8,.5)*glow*.8,glow*.3);
+ if(o.a<=0.){vec3 gc=clamp(mix(vec3(.7,.9,1.),tc*1.7,.5),0.,1.);float ga=clamp(glow*.95,0.,1.);o=vec4(gc*ga,ga);}
  gl_FragColor=o;
 }`;
 function sh(t,src){const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x}
