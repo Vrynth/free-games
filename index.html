@@ -22,7 +22,8 @@ h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;font-weight:800;margin:0 0 
 .row img{width:120px;height:56px;object-fit:cover;border-radius:6px;background:var(--line)}
 .row h2{font-size:1.1rem;margin:0}
 .meta{color:var(--mute);font-size:.9rem}
-.left{font-weight:600;text-align:right;white-space:nowrap}.left.soon{color:var(--warn)}
+.left{font-weight:600;text-align:right;white-space:nowrap}
+.was{display:block;font-weight:400;color:var(--mute);text-decoration:line-through;font-size:.95rem}.left.soon{color:var(--warn)}
 a.get{color:var(--accent);font-weight:600;text-decoration:none}
 a.get:hover{text-decoration:underline}
 @media(max-width:560px){.row{grid-template-columns:80px 1fr}.row img{width:80px;height:48px}.left{grid-column:2;text-align:left}}
@@ -57,9 +58,9 @@ function render() {
     return `<div class="row">
       ${img(g.assets) ? `<img src="${esc(img(g.assets))}" alt="" loading="lazy">` : "<div></div>"}
       <div><h2>${esc(g.title)}</h2>
-        <div class="meta">${esc(g.shop)}${price ? " · normal fiyat " + esc(price) : ""}</div>
+        <div class="meta">${esc(g.shop)}</div>
         <a class="get" href="${esc(g.link || g.page)}" target="_blank" rel="noopener">Mağazada aç</a></div>
-      <div class="left ${t.soon ? "soon" : ""}">${esc(t.text)}</div></div>`;
+      <div class="left ${t.soon ? "soon" : ""}">${price ? `<span class="was">${esc(price)}</span>` : ""}${esc(t.text)}</div></div>`;
   }).join("") || "<p class='meta'>Bu mağazada şu an ücretsiz oyun yok.</p>";
 }
 
