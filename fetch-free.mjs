@@ -43,13 +43,34 @@ await mkdir("images");
 
 const PACK = /\b(pack|bundle|dlc|season pass|add-?on|expansion|soundtrack)\b/i;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function steamCats(appid) {
+async function steamInfo(appid) {
   try {
     const r = await fetch(`https://store.steampowered.com/api/appdetails?appids=${appid}&l=english`);
-    const j = await r.json();
-    return (j[appid]?.data?.categories || []).map((c) => c.description.toLowerCase());
-  } catch { return []; }
+    const d = (await r.json())[appid]?.data;
+    return {
+      cats: (d?.categories || []).map((c) => c.description.toLowerCase()),
+      genres: (d?.genres || []).map((c) => c.description.toLowerCase()),
+    };
+  } catch { return { cats: [], genres: [] }; }
 }
+
+// Tür kuralları (sıra = panelde görünme önceliği; en fazla 2 tür gösterilir)
+const GENRES = [
+  ["Korku", /horror/],
+  ["Roguelike", /rogue-?(like|lite)/],
+  ["RPG", /\brpg\b|role-?playing|jrpg/],
+  ["Strateji", /strategy|\b4x\b|tower defense|\brts\b|tactical/],
+  ["Nişancı", /shooter|\bfps\b|\btps\b/],
+  ["Dövüş", /fighting|beat 'em up/],
+  ["Aksiyon", /\baction\b|hack and slash|souls-?like/],
+  ["Macera", /adventure|point (&|and) click/],
+  ["Platform", /platform(er)?\b/],
+  ["Bulmaca", /puzzle/],
+  ["Simülasyon", /simulation|\bsim\b|city builder|management|farming/],
+  ["Yarış", /racing|driving/],
+  ["Spor", /\bsports?\b|football|soccer|basketball/],
+  ["Hayatta kalma", /survival/],
+];
 
 const norm = (t) => t.toLowerCase().replace(/[^a-z0-9]/g, "");
 async function steamSearch(title) {
@@ -87,22 +108,24 @@ for (const g of list.slice(0, 25)) {
   }
   if (!image) console.log("GÖRSEL YOK:", g.title, JSON.stringify(g.assets));
 
-  // Tür bilgisi: ITAD etiketleri + Steam kategorileri (pack'lerde yok)
-  let horror = false, single = false, multi = false, appid = info?.appid || null;
+  // Tür bilgisi: ITAD etiketleri + Steam kategorileri/türleri (pack'lerde yok)
+  let genres = [], single = false, multi = false, appid = info?.appid || null;
   if (!pack) {
-    const tags = (info?.tags || []).map((t) => t.toLowerCase());
-    horror = tags.some((t) => t.includes("horror"));
-    single = tags.some((t) => /single-?player/.test(t));
-    multi = tags.some((t) => /multiplayer|co-?op|pvp|mmo/.test(t));
+    const hay = (info?.tags || []).map((t) => t.toLowerCase());
     appid = appid || (await steamSearch(g.title));
+    let cats = [];
     if (appid) {
-      const cats = await steamCats(appid);
-      single ||= cats.some((c) => c.includes("single-player"));
-      multi ||= cats.some((c) => /multi-player|co-op|pvp|mmo/.test(c));
+      const st = await steamInfo(appid);
+      cats = st.cats;
+      hay.push(...st.genres);
       await sleep(250);
     }
+    genres = GENRES.filter(([, re]) => hay.some((t) => re.test(t))).map(([n]) => n);
+    single = [...hay, ...cats].some((t) => /single-?player/.test(t));
+    multi = [...hay, ...cats].some((t) => /multi-?player|co-?op|pvp|mmo/.test(t));
   }
-  const labels = pack ? ["Pack"] : [horror && "Korku", single && "Tek kişilik", multi && "Çok oyunculu"].filter(Boolean);
+  const horror = genres.includes("Korku");
+  const labels = pack ? ["Pack"] : [...genres.slice(0, 2), single && "Tek kişilik", multi && "Çok oyunculu"].filter(Boolean);
   const mood = pack ? "genel" : horror ? "korku" : single ? "tekli" : multi ? "coklu" : "genel";
   console.log("TÜR:", g.title, "→", labels.join(" / ") || "bilinmiyor", `(müzik: ${mood}) | tip:${g.type} appid:${appid ?? "-"} etiket:${(info?.tags || []).join(",") || "-"}`);
 
