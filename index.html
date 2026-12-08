@@ -39,7 +39,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:
 #stamp{position:fixed;left:28px;bottom:18px;font-size:14px;opacity:.6}
 .chips{display:flex;gap:10px;justify-content:center;margin-bottom:10px}
 .chip{font-weight:800;font-size:1rem;padding:4px 16px;border-radius:99px;color:#150a30;box-shadow:0 2px 14px rgba(0,0,0,.35)}
-.chip.korku{background:#ff5c7a}.chip.tekli{background:#7df9ff}.chip.coklu{background:#b6ff4a}.chip.pack{background:#ffd36b}
+.chip.korku{background:#ff5c7a}.chip.tekli{background:#7df9ff}.chip.coklu{background:#b6ff4a}.chip.pack{background:#ffd36b}.chip.tur{background:#c9a7ff}
 </style>
 </head>
 <body>
@@ -54,6 +54,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const mod=(a,b)=>((a%b)+b)%b;
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const CHIP={"Korku":["💀","korku"],"Tek kişilik":["👤","tekli"],"Çok oyunculu":["👥","coklu"],"Pack":["📦","pack"]};
+const GI={"Roguelike":"🎲","RPG":"⚔️","Strateji":"♟️","Nişancı":"🎯","Dövüş":"🥊","Aksiyon":"💥","Macera":"🧭","Platform":"🏃","Bulmaca":"🧩","Simülasyon":"🛠️","Yarış":"🏁","Spor":"⚽","Hayatta kalma":"🏕️"};
 const TIERS=[{n:"Sıradan",c:"#c9d3e6"},{n:"Nadir",c:"#6df2ff"},{n:"Epik",c:"#c07bff"},{n:"Efsanevi",c:"#ffd36b"}];
 const tier=g=>{const a=g.regular?.amount||0;return a<250?0:a<600?1:a<1200?2:3};
 let cur={t:0,u:false},rarS=0,urgS=0,t0=null;
@@ -133,7 +134,7 @@ function showInfo(){
   const t=left(g.expiry),p=g.regular?new Intl.NumberFormat("tr-TR",{style:"currency",currency:g.regular.currency}).format(g.regular.amount):"";
   const ti=tier(g),T=TIERS[ti];cur={t:ti,u:!!t.s};mood=trk[g.mood]?g.mood:"genel";if(on&&started)mixMood();
   const e=$("info");
-  e.innerHTML=`<div class="panel">${g.labels?.length?`<div class="chips">${g.labels.map(l=>{const c=CHIP[l]||["","x"];return`<span class="chip ${c[1]}">${c[0]} ${esc(l)}</span>`}).join("")}</div>`:""}<h1>${esc(g.title)}</h1><div class="price">${p?`<span class="was">${esc(p)}</span>`:""}<span class="free">Şimdi bedava</span></div><p class="meta"><span class="rank" style="color:${T.c}">${T.n}</span> ${esc(g.shop)} · <span class="${t.s?"soon urgent":""}">${esc(t.t)}</span></p><a href="${esc(g.link||g.page)}" target="_blank" rel="noopener">Mağazada aç</a></div>`;
+  e.innerHTML=`<div class="panel">${g.labels?.length?`<div class="chips">${g.labels.map(l=>{const c=CHIP[l]||[GI[l]||"","tur"];return`<span class="chip ${c[1]}">${c[0]} ${esc(l)}</span>`}).join("")}</div>`:""}<h1>${esc(g.title)}</h1><div class="price">${p?`<span class="was">${esc(p)}</span>`:""}<span class="free">Şimdi bedava</span></div><p class="meta"><span class="rank" style="color:${T.c}">${T.n}</span> ${esc(g.shop)} · <span class="${t.s?"soon urgent":""}">${esc(t.t)}</span></p><a href="${esc(g.link||g.page)}" target="_blank" rel="noopener">Mağazada aç</a></div>`;
 }
 function go(d){if(list.length){tgt+=d;showInfo();chime()}}
 function setShop(s){shop=s;list=all.filter(g=>s=="Hepsi"||g.shop==s);tgt=pos=0;atlas();showInfo();
