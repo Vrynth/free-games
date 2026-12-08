@@ -51,10 +51,19 @@ async function steamCats(appid) {
   } catch { return []; }
 }
 
+const norm = (t) => t.toLowerCase().replace(/[^a-z0-9]/g, "");
+async function steamSearch(title) {
+  try {
+    const r = await fetch(`https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(title)}&l=english&cc=us`);
+    const j = await r.json();
+    return j.items?.find((i) => norm(i.name) === norm(title))?.id || null;
+  } catch { return null; }
+}
+
 const games = [];
 let saved = 0;
 for (const g of list.slice(0, 25)) {
-  const pack = g.type !== "game" || PACK.test(g.title);
+  const pack = g.type === "dlc" || PACK.test(g.title);
   let urlList = candidates(g.assets);
   let info = null;
   if (!pack || !urlList.length) info = await infoAssets(g.id);
@@ -79,14 +88,15 @@ for (const g of list.slice(0, 25)) {
   if (!image) console.log("GÖRSEL YOK:", g.title, JSON.stringify(g.assets));
 
   // Tür bilgisi: ITAD etiketleri + Steam kategorileri (pack'lerde yok)
-  let horror = false, single = false, multi = false;
-  if (!pack && info) {
-    const tags = (info.tags || []).map((t) => t.toLowerCase());
+  let horror = false, single = false, multi = false, appid = info?.appid || null;
+  if (!pack) {
+    const tags = (info?.tags || []).map((t) => t.toLowerCase());
     horror = tags.some((t) => t.includes("horror"));
     single = tags.some((t) => /single-?player/.test(t));
     multi = tags.some((t) => /multiplayer|co-?op|pvp|mmo/.test(t));
-    if (info.appid) {
-      const cats = await steamCats(info.appid);
+    appid = appid || (await steamSearch(g.title));
+    if (appid) {
+      const cats = await steamCats(appid);
       single ||= cats.some((c) => c.includes("single-player"));
       multi ||= cats.some((c) => /multi-player|co-op|pvp|mmo/.test(c));
       await sleep(250);
@@ -94,7 +104,7 @@ for (const g of list.slice(0, 25)) {
   }
   const labels = pack ? ["Pack"] : [horror && "Korku", single && "Tek kişilik", multi && "Çok oyunculu"].filter(Boolean);
   const mood = pack ? "genel" : horror ? "korku" : single ? "tekli" : multi ? "coklu" : "genel";
-  console.log("TÜR:", g.title, "→", labels.join(" / ") || "bilinmiyor", `(müzik: ${mood})`);
+  console.log("TÜR:", g.title, "→", labels.join(" / ") || "bilinmiyor", `(müzik: ${mood}) | tip:${g.type} appid:${appid ?? "-"} etiket:${(info?.tags || []).join(",") || "-"}`);
 
   games.push({
     title: g.title, type: g.type, shop: g.deal.shop.name,
