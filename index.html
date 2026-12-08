@@ -37,7 +37,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:
 .urgent{animation:pulse 1.1s ease-in-out infinite}@keyframes pulse{50%{opacity:.4}}
 #top .r{display:flex;gap:8px;align-items:center}
 #stamp{position:fixed;left:28px;bottom:18px;font-size:14px;opacity:.6}
-.chips{display:flex;gap:8px;justify-content:center;margin-bottom:8px}.chip{font-size:.8rem;padding:1px 10px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22)}
+.chips{display:flex;gap:10px;justify-content:center;margin-bottom:10px}
+.chip{font-weight:800;font-size:1rem;padding:4px 16px;border-radius:99px;color:#150a30;box-shadow:0 2px 14px rgba(0,0,0,.35)}
+.chip.korku{background:#ff5c7a}.chip.tekli{background:#7df9ff}.chip.coklu{background:#b6ff4a}.chip.pack{background:#ffd36b}
 </style>
 </head>
 <body>
@@ -51,6 +53,7 @@ const COLS=5, CW=512, CH=512, $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mod=(a,b)=>((a%b)+b)%b;
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const CHIP={"Korku":["💀","korku"],"Tek kişilik":["👤","tekli"],"Çok oyunculu":["👥","coklu"],"Pack":["📦","pack"]};
 const TIERS=[{n:"Sıradan",c:"#c9d3e6"},{n:"Nadir",c:"#6df2ff"},{n:"Epik",c:"#c07bff"},{n:"Efsanevi",c:"#ffd36b"}];
 const tier=g=>{const a=g.regular?.amount||0;return a<250?0:a<600?1:a<1200?2:3};
 let cur={t:0,u:false},rarS=0,urgS=0,t0=null;
@@ -130,7 +133,7 @@ function showInfo(){
   const t=left(g.expiry),p=g.regular?new Intl.NumberFormat("tr-TR",{style:"currency",currency:g.regular.currency}).format(g.regular.amount):"";
   const ti=tier(g),T=TIERS[ti];cur={t:ti,u:!!t.s};mood=trk[g.mood]?g.mood:"genel";if(on&&started)mixMood();
   const e=$("info");
-  e.innerHTML=`<div class="panel">${g.labels?.length?`<div class="chips">${g.labels.map(l=>`<span class="chip">${esc(l)}</span>`).join("")}</div>`:""}<h1>${esc(g.title)}</h1><div class="price">${p?`<span class="was">${esc(p)}</span>`:""}<span class="free">Şimdi bedava</span></div><p class="meta"><span class="rank" style="color:${T.c}">${T.n}</span> ${esc(g.shop)} · <span class="${t.s?"soon urgent":""}">${esc(t.t)}</span></p><a href="${esc(g.link||g.page)}" target="_blank" rel="noopener">Mağazada aç</a></div>`;
+  e.innerHTML=`<div class="panel">${g.labels?.length?`<div class="chips">${g.labels.map(l=>{const c=CHIP[l]||["","x"];return`<span class="chip ${c[1]}">${c[0]} ${esc(l)}</span>`}).join("")}</div>`:""}<h1>${esc(g.title)}</h1><div class="price">${p?`<span class="was">${esc(p)}</span>`:""}<span class="free">Şimdi bedava</span></div><p class="meta"><span class="rank" style="color:${T.c}">${T.n}</span> ${esc(g.shop)} · <span class="${t.s?"soon urgent":""}">${esc(t.t)}</span></p><a href="${esc(g.link||g.page)}" target="_blank" rel="noopener">Mağazada aç</a></div>`;
 }
 function go(d){if(list.length){tgt+=d;showInfo();chime()}}
 function setShop(s){shop=s;list=all.filter(g=>s=="Hepsi"||g.shop==s);tgt=pos=0;atlas();showInfo();
@@ -175,13 +178,20 @@ function mixMood(){
   if(!on){want=null;return}
   want=trk[mood].ok?mood:(trk.genel.ok?"genel":null);
   if(want)trk[want].play().catch(()=>{});
-  if(padG)padG.gain.linearRampToValueAtTime(want?0:.05,AC.currentTime+2);
-  else if(!want&&started){padG=makePad();padG.gain.linearRampToValueAtTime(.05,AC.currentTime+3)}
+  if(!padG&&!want&&started)padG=makePad();
+  if(padG){const t=AC.currentTime;padG.gain.cancelScheduledValues(t);padG.gain.setTargetAtTime(want?0:.05,t,.9)}
 }
 function applySound(){
   $("snd").textContent="Ses: "+(on?"açık":"kapalı");
-  if(!on){want=null;if(padG)padG.gain.linearRampToValueAtTime(0,AC.currentTime+.6);return}
+  if(!on){want=null;
+    if(padG){const t=AC.currentTime;padG.gain.cancelScheduledValues(t);padG.gain.setTargetAtTime(0,t,.1)}
+    setTimeout(()=>{if(!on){for(const k in trk){trk[k].pause();trk[k].volume=0}if(AC&&AC.state=="running")AC.suspend()}},900);
+    return}
+  if(AC&&AC.state=="suspended")AC.resume();
   started=true;mixMood()}
+// Ses karıştırma kareden bağımsız çalışır (sekme arka plandayken de kapanır)
+setInterval(()=>{for(const k in trk){const a=trk[k],tv=(on&&k===want)?.35:0,r=on?.06:.35;
+  a.volume=Math.max(0,Math.min(1,a.volume+(tv-a.volume)*r));if(tv===0&&a.volume<.01&&!a.paused)a.pause()}},50);
 $("snd").onclick=()=>{on=!on;try{localStorage.setItem("snd",on?"1":"0")}catch(e){}applySound()};
 addEventListener("pointerdown",()=>{if(on&&!started)applySound()});
 function chime(){if(!on)return;const c=actx(),t=c.currentTime;
@@ -198,7 +208,6 @@ let last=performance.now();
   pos+=(tgt-pos)*(1-Math.exp(-dt*7));
   const k=1-Math.exp(-dt*6);m.x+=(mt.x-m.x)*k;m.y+=(mt.y-m.y)*k;
   gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-  for(const k in trk){const a=trk[k],tv=(on&&k===want)?.35:0;a.volume=Math.max(0,Math.min(1,a.volume+(tv-a.volume)*Math.min(1,dt*1.2)));if(tv===0&&a.volume<.004&&!a.paused)a.pause()}
   const k2=1-Math.exp(-dt*5);rarS+=(cur.t-rarS)*k2;urgS+=((cur.u?1:0)-urgS)*k2;
   const intro=t0===null?0:calm?1.5:Math.min(1.5,(now-t0)/1200);
   if(!calm)fxDraw(now,dt);
