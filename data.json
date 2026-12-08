@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T13:52:38.158Z",
+  "updated": "2026-12-08T17:42:49.518Z",
   "games": [
     {
       "title": "Zi",
@@ -40,8 +40,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 1235.01,
-        "amountInt": 123501,
+        "amount": 1235.33,
+        "amountInt": 123533,
         "currency": "TRY"
       },
       "expiry": "2026-12-25T19:00:00+01:00",
@@ -78,8 +78,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 127.07,
-        "amountInt": 12707,
+        "amount": 127.11,
+        "amountInt": 12711,
         "currency": "TRY"
       },
       "expiry": "2026-12-17T10:00:00+01:00",
