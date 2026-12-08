@@ -41,14 +41,26 @@ async function infoAssets(id) {
 await rm("images", { recursive: true, force: true });
 await mkdir("images");
 
+const PACK = /\b(pack|bundle|dlc|season pass|add-?on|expansion|soundtrack)\b/i;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function steamCats(appid) {
+  try {
+    const r = await fetch(`https://store.steampowered.com/api/appdetails?appids=${appid}&l=english`);
+    const j = await r.json();
+    return (j[appid]?.data?.categories || []).map((c) => c.description.toLowerCase());
+  } catch { return []; }
+}
+
 const games = [];
 let saved = 0;
 for (const g of list.slice(0, 25)) {
+  const pack = g.type !== "game" || PACK.test(g.title);
   let urlList = candidates(g.assets);
-  if (!urlList.length) {
-    const info = await infoAssets(g.id);
-    urlList = candidates(info?.assets);
-    if (info?.appid) urlList.push(`https://cdn.cloudflare.steamstatic.com/steam/apps/${info.appid}/header.jpg`);
+  let info = null;
+  if (!pack || !urlList.length) info = await infoAssets(g.id);
+  if (!urlList.length && info) {
+    urlList = candidates(info.assets);
+    if (info.appid) urlList.push(`https://cdn.cloudflare.steamstatic.com/steam/apps/${info.appid}/header.jpg`);
   }
   let image = null;
   for (const u of urlList) {
@@ -59,17 +71,36 @@ for (const g of list.slice(0, 25)) {
       const ext = ct.includes("png") ? "png" : ct.includes("webp") ? "webp" : "jpg";
       const buf = Buffer.from(await r.arrayBuffer());
       await writeFile(`images/${g.slug}.${ext}`, buf);
-      // Görseli data.json'un içine gömüyoruz: ayrı dosya/klasör commit'i gerekmesin
       image = `data:${ct.split(";")[0]};base64,${buf.toString("base64")}`;
       saved++;
       break;
     } catch (e) { console.log("hata:", g.title, e.message); }
   }
   if (!image) console.log("GÖRSEL YOK:", g.title, JSON.stringify(g.assets));
+
+  // Tür bilgisi: ITAD etiketleri + Steam kategorileri (pack'lerde yok)
+  let horror = false, single = false, multi = false;
+  if (!pack && info) {
+    const tags = (info.tags || []).map((t) => t.toLowerCase());
+    horror = tags.some((t) => t.includes("horror"));
+    single = tags.some((t) => /single-?player/.test(t));
+    multi = tags.some((t) => /multiplayer|co-?op|pvp|mmo/.test(t));
+    if (info.appid) {
+      const cats = await steamCats(info.appid);
+      single ||= cats.some((c) => c.includes("single-player"));
+      multi ||= cats.some((c) => /multi-player|co-op|pvp|mmo/.test(c));
+      await sleep(250);
+    }
+  }
+  const labels = pack ? ["Pack"] : [horror && "Korku", single && "Tek kişilik", multi && "Çok oyunculu"].filter(Boolean);
+  const mood = pack ? "genel" : horror ? "korku" : single ? "tekli" : multi ? "coklu" : "genel";
+  console.log("TÜR:", g.title, "→", labels.join(" / ") || "bilinmiyor", `(müzik: ${mood})`);
+
   games.push({
     title: g.title, type: g.type, shop: g.deal.shop.name,
     regular: g.deal.regular, expiry: g.deal.expiry,
     link: g.deal.url, page: `https://isthereanydeal.com/game/${g.slug}/info/`, image,
+    pack, labels, mood,
   });
 }
 
