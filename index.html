@@ -11,13 +11,13 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0d1f;color:var(--ink);font:400 14px "JetBrains Mono",monospace}
 #bg{position:fixed;inset:0;background:url(arkaplan.jpg) center/cover,radial-gradient(ellipse at 30% 20%,#33205f,#0b0d1f 70%)}
 #bg video{width:100%;height:100%;object-fit:cover}
-#gl{position:fixed;inset:0;width:100%;height:100%}
+#gl,#fx,#fxb{position:fixed;inset:0;width:100%;height:100%}#fx,#fxb{pointer-events:none}
 #vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,rgba(4,5,16,var(--vig)) 100%)}
 #top{position:fixed;top:22px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:center;gap:16px}
 #top b{font:800 17px "JetBrains Mono",monospace}
 #filters{display:flex;gap:8px;flex-wrap:wrap}
-#filters button,.nav{font:inherit;color:var(--ink);background:rgba(11,13,31,.45);border:1px solid rgba(125,249,255,.5);cursor:pointer;backdrop-filter:blur(6px)}
-#filters button{border-radius:99px;padding:3px 14px}
+#filters button,#snd,.nav{font:inherit;color:var(--ink);background:rgba(11,13,31,.45);border:1px solid rgba(125,249,255,.5);cursor:pointer;backdrop-filter:blur(6px)}
+#filters button,#snd{border-radius:99px;padding:3px 14px}
 #filters button[aria-pressed=true]{background:linear-gradient(135deg,var(--cy),var(--vi));border-color:transparent;color:#0d0a2a}
 .nav{position:fixed;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;font-size:22px}
 #prev{left:calc(50% - 11.92vw - 76px)}#next{left:calc(50% + 11.92vw + 28px)}
@@ -31,13 +31,18 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:
 .free{color:var(--lime);font-weight:800}
 .meta{margin:0 0 14px;opacity:.85}.soon{color:var(--ember);font-weight:600}
 .panel a{color:#0d0a2a;background:linear-gradient(135deg,var(--cy),var(--vi));padding:7px 22px;border-radius:99px;text-decoration:none;font-weight:600}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 48%,rgba(200,252,255,.95),rgba(176,123,255,.4) 26%,transparent 56%)}
+#flash.go{animation:flash 1.8s ease-out}@keyframes flash{12%{opacity:1}100%{opacity:0}}
+.rank{font-weight:800;padding:1px 10px;border:1px solid;border-radius:99px;margin-right:4px}
+.urgent{animation:pulse 1.1s ease-in-out infinite}@keyframes pulse{50%{opacity:.4}}
+#top .r{display:flex;gap:8px;align-items:center}
 #stamp{position:fixed;left:28px;bottom:18px;font-size:14px;opacity:.6}
 </style>
 </head>
 <body>
 <div id="bg"><video autoplay muted loop playsinline><source src="arkaplan.mp4"><source src="arkaplan.webm"></video></div>
-<canvas id="gl"></canvas><div id="vig"></div>
-<div id="top"><b>Ganimet Salonu</b><div id="filters"></div></div>
+<canvas id="fxb"></canvas><canvas id="gl"></canvas><canvas id="fx"></canvas><div id="vig"></div><div id="flash"></div>
+<div id="top"><b>Ganimet Salonu</b><div class="r"><div id="filters"></div><button id="snd">Ses: kapalı</button></div></div>
 <button class="nav" id="prev" aria-label="Önceki">‹</button><button class="nav" id="next" aria-label="Sonraki">›</button>
 <div id="info"></div><div id="stamp"></div>
 <script>
@@ -45,13 +50,16 @@ const COLS=5, CW=512, CH=512, $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mod=(a,b)=>((a%b)+b)%b;
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TIERS=[{n:"Sıradan",c:"#c9d3e6"},{n:"Nadir",c:"#6df2ff"},{n:"Epik",c:"#c07bff"},{n:"Efsanevi",c:"#ffd36b"}];
+const tier=g=>{const a=g.regular?.amount||0;return a<250?0:a<600?1:a<1200?2:3};
+let cur={t:0,u:false},rarS=0,urgS=0,t0=null;
 let all=[],imgs=[],list=[],shop="Hepsi",tgt=0,pos=0,rows=1;
 const mt={x:0,y:0},m={x:0,y:0};
 
 const gl=$("gl").getContext("webgl",{alpha:true,premultipliedAlpha:true});
 const VS="attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 const FS=`precision highp float;
-uniform vec2 res,mouse;uniform float pos,n,cols,rows;uniform sampler2D tex;
+uniform vec2 res,mouse;uniform float pos,n,cols,rows,t,intro,urg,rar;uniform sampler2D tex;
 void main(){
  float a=res.x/res.y;
  vec2 s=(gl_FragCoord.xy*2.-res)/res.y;
@@ -62,6 +70,7 @@ void main(){
  vec4 o=vec4(0.);float sh=0.;
  for(int j=-4;j<=4;j++){
   float k=kc+float(j), w=max(0.,1.-abs(k-pos));
+  float vis=smoothstep(abs(k-pos)*.22,abs(k-pos)*.22+.4,intro);
   vec2 l=vec2(wx-(k-pos)*1.25,wy);
   float ay=mouse.x*.3*w, ax=-mouse.y*.22*w;
   mat3 Rx=mat3(1,0,0, 0,cos(ax),sin(ax), 0,-sin(ax),cos(ax));
@@ -73,18 +82,20 @@ void main(){
   float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.05;
   vec2 q2=abs(L.xy+vec2(0.,.07))-vec2(.45);
   float d2=length(max(q2,0.))+min(max(q2.x,q2.y),0.)-.05;
-  sh=max(sh,(1.-smoothstep(-.08,.5,d2))*mix(.25,1.,w));
-  float al=1.-smoothstep(-.003,.006,d);
+  sh=max(sh,(1.-smoothstep(-.08,.5,d2))*mix(.25,1.,w)*vis);
+  float al=(1.-smoothstep(-.003,.006,d))*vis;
   if(al>0.){
    float c=mod(k,n);
    vec2 cc=vec2(mod(c,cols),floor(c/cols));
    vec2 uv=clamp(vec2(L.x+.5,.5-L.y),.003,.997);
    vec3 col=texture2D(tex,(cc+uv)/vec2(cols,rows)).rgb*(1.-.22*min(abs(k-pos),2.));
    col+=.22*w*smoothstep(.9,0.,distance(L.xy,mouse*.5))*vec3(1.,.92,.75);
+   float bd=smoothstep(.12,0.,abs(fract((L.x+L.y)*.9-t*.25)-.5));
+   col+=bd*.2*w*clamp(rar-1.,0.,2.)*.5*mix(vec3(.8,.6,1.),vec3(1.,.9,.6),clamp(rar-2.,0.,1.));
    o=vec4(col*al,al);break;
   }
  }
- if(o.a<=0.){float a2=sh*.6;o=vec4(vec3(.03,.0,.1)*a2,a2);}
+ if(o.a<=0.){vec3 sc=mix(vec3(.03,0.,.1),vec3(1.,.37,.64),urg*.7*(.5+.5*sin(t*3.2)));float a2=sh*.6*(1.+urg*.5);o=vec4(sc*a2,a2);}
  gl_FragColor=o;
 }`;
 function sh(t,src){const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x}
@@ -116,19 +127,57 @@ function left(iso){if(!iso)return{t:"Bitiş tarihi belli değil"};const d=Math.c
 function showInfo(){
   const g=list[mod(tgt,list.length)];if(!g){$("info").innerHTML="<h1>Şu an ücretsiz oyun yok</h1>";return}
   const t=left(g.expiry),p=g.regular?new Intl.NumberFormat("tr-TR",{style:"currency",currency:g.regular.currency}).format(g.regular.amount):"";
+  const ti=tier(g),T=TIERS[ti];cur={t:ti,u:!!t.s};
   const e=$("info");
-  e.innerHTML=`<div class="panel"><h1>${esc(g.title)}</h1><div class="price">${p?`<span class="was">${esc(p)}</span>`:""}<span class="free">Şimdi bedava</span></div><p class="meta">${esc(g.shop)} · <span class="${t.s?"soon":""}">${esc(t.t)}</span></p><a href="${esc(g.link||g.page)}" target="_blank" rel="noopener">Mağazada aç</a></div>`;
+  e.innerHTML=`<div class="panel"><h1>${esc(g.title)}</h1><div class="price">${p?`<span class="was">${esc(p)}</span>`:""}<span class="free">Şimdi bedava</span></div><p class="meta"><span class="rank" style="color:${T.c}">${T.n}</span> ${esc(g.shop)} · <span class="${t.s?"soon urgent":""}">${esc(t.t)}</span></p><a href="${esc(g.link||g.page)}" target="_blank" rel="noopener">Mağazada aç</a></div>`;
 }
-function go(d){if(list.length){tgt+=d;showInfo()}}
+function go(d){if(list.length){tgt+=d;showInfo();chime()}}
 function setShop(s){shop=s;list=all.filter(g=>s=="Hepsi"||g.shop==s);tgt=pos=0;atlas();showInfo();
   [...$("filters").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent==s))}
 
 $("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
 addEventListener("keydown",e=>{if(e.key=="ArrowLeft")go(-1);if(e.key=="ArrowRight")go(1)});
 let lock=0;addEventListener("wheel",e=>{if(performance.now()<lock)return;const d=e.deltaY+e.deltaX;if(Math.abs(d)>10){go(d>0?1:-1);lock=performance.now()+350}},{passive:true});
-addEventListener("pointermove",e=>{mt.x=(e.clientX/innerWidth-.5)*2;mt.y=-(e.clientY/innerHeight-.5)*2});
+addEventListener("pointermove",e=>{mpx=e.clientX;mpy=e.clientY;mt.x=(e.clientX/innerWidth-.5)*2;mt.y=-(e.clientY/innerHeight-.5)*2});
 $("gl").onclick=e=>{const x=e.clientX/innerWidth;if(x<.1)go(-2);else if(x<.33)go(-1);else if(x>.9)go(2);else if(x>.67)go(1)};
 
+const fx=$("fx").getContext("2d"),fb=$("fxb").getContext("2d"),SPR={};
+const spr=c=>SPR[c]||(SPR[c]=(()=>{const k=document.createElement("canvas");k.width=k.height=64;const x=k.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,c);g.addColorStop(.25,c+"99");g.addColorStop(1,c+"00");x.fillStyle=g;x.fillRect(0,0,64,64);return k})());
+const PT=Array.from({length:70},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,z:Math.random()<.5,r:2+Math.random()*4,s:12+Math.random()*28,ph:Math.random()*6.28,vx:0,vy:0}));
+let mpx=-999,mpy=-999;
+function fxDraw(now,dt){
+  for(const c of [fx,fb]){if(c.canvas.width!=innerWidth||c.canvas.height!=innerHeight){c.canvas.width=innerWidth;c.canvas.height=innerHeight}c.clearRect(0,0,innerWidth,innerHeight);c.globalCompositeOperation="lighter"}
+  const im=spr(cur.u?"#ff5fa2":TIERS[cur.t].c);
+  for(const p of PT){
+    p.x+=Math.sin(now/1800+p.ph)*10*dt+p.vx*dt;p.y+=-p.s*dt+p.vy*dt;
+    const dx=p.x-mpx,dy=p.y-mpy,d=Math.hypot(dx,dy);
+    if(d<150&&d>1){p.vx+=dx/d*320*dt;p.vy+=dy/d*320*dt}
+    p.vx*=.96;p.vy*=.96;
+    if(p.y<-20){p.y=innerHeight+20;p.x=Math.random()*innerWidth}
+    if(p.x<-20)p.x=innerWidth+20;if(p.x>innerWidth+20)p.x=-20;
+    const c=p.z?fx:fb,r=p.r*(p.z?5:3.2);
+    c.globalAlpha=(.35+.35*Math.sin(now/700+p.ph))*(p.z?1:.6);c.drawImage(im,p.x-r,p.y-r,2*r,2*r);
+  }
+}
+// ---- Ses: ambiyans.mp3 varsa onu çalar, yoksa kendi ürettiği ambiyansı kullanır
+let AC=null,on=false,padG=null,started=false;try{on=localStorage.getItem("snd")=="1"}catch(e){}
+const ambEl=new Audio("ambiyans.mp3");ambEl.loop=true;ambEl.volume=.35;
+const actx=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume();return AC};
+function makePad(){const c=actx(),g=c.createGain();g.gain.value=0;g.connect(c.destination);
+  const f=c.createBiquadFilter();f.type="lowpass";f.frequency.value=700;f.connect(g);
+  [110,164.8,220,277.2].forEach((hz,i)=>{const o=c.createOscillator();o.frequency.value=hz;o.detune.value=(i-1.5)*6;o.connect(f);o.start()});
+  const l=c.createOscillator(),lg=c.createGain();l.frequency.value=.12;lg.gain.value=250;l.connect(lg);lg.connect(f.frequency);l.start();return g}
+function applySound(){
+  $("snd").textContent="Ses: "+(on?"açık":"kapalı");if(!on){ambEl.pause();if(padG)padG.gain.linearRampToValueAtTime(0,AC.currentTime+.6);return}
+  started=true;ambEl.play().catch(()=>{padG=padG||makePad();padG.gain.linearRampToValueAtTime(.05,AC.currentTime+3)})}
+$("snd").onclick=()=>{on=!on;try{localStorage.setItem("snd",on?"1":"0")}catch(e){}applySound()};
+addEventListener("pointerdown",()=>{if(on&&!started)applySound()});
+function chime(){if(!on)return;const c=actx(),t=c.currentTime;
+  [660,990,1320].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),s=t+i*.05;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.06,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.9);o.connect(g);g.connect(c.destination);o.start(s);o.stop(s+1)});
+  const b=c.createBuffer(1,c.sampleRate*.3,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const n=c.createBufferSource();n.buffer=b;const bp=c.createBiquadFilter();bp.type="bandpass";bp.frequency.setValueAtTime(400,t);bp.frequency.exponentialRampToValueAtTime(2400,t+.3);
+  const ng=c.createGain();ng.gain.value=.05;n.connect(bp);bp.connect(ng);ng.connect(c.destination);n.start(t)}
+$("snd").textContent="Ses: "+(on?"açık":"kapalı");
 let last=performance.now();
 (function frame(now){
   const dt=Math.min(.05,(now-last)/1e3);last=now;
@@ -137,7 +186,11 @@ let last=performance.now();
   pos+=(tgt-pos)*(1-Math.exp(-dt*7));
   const k=1-Math.exp(-dt*6);m.x+=(mt.x-m.x)*k;m.y+=(mt.y-m.y)*k;
   gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  const k2=1-Math.exp(-dt*5);rarS+=(cur.t-rarS)*k2;urgS+=((cur.u?1:0)-urgS)*k2;
+  const intro=t0===null?0:calm?1.5:Math.min(1.5,(now-t0)/1200);
+  if(!calm)fxDraw(now,dt);
   if(list.length){
+    gl.uniform1f(U("t"),now/1e3);gl.uniform1f(U("intro"),intro);gl.uniform1f(U("urg"),urgS);gl.uniform1f(U("rar"),rarS);
     gl.uniform2f(U("res"),W,H);gl.uniform2f(U("mouse"),calm?0:m.x,calm?0:m.y);
     gl.uniform1f(U("pos"),pos);gl.uniform1f(U("n"),list.length);gl.uniform1f(U("cols"),COLS);gl.uniform1f(U("rows"),rows);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
@@ -153,6 +206,7 @@ fetch("data.json").then(r=>r.json()).then(async d=>{
   $("filters").innerHTML=["Hepsi",...new Set(all.map(g=>g.shop))].map(s=>`<button>${esc(s)}</button>`).join("");
   $("filters").onclick=e=>{if(e.target.tagName=="BUTTON")setShop(e.target.textContent)};
   setShop("Hepsi");
+  t0=performance.now();if(!calm){$("flash").classList.add("go");$("info").style.opacity=0;setTimeout(()=>{$("info").style.transition="opacity .9s";$("info").style.opacity=1},1000)}
 }).catch(()=>{$("info").innerHTML="<h1>Veri yüklenemedi</h1><p>data.json bulunamadı.</p>"});
 </script>
 </body>
