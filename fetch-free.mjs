@@ -1,5 +1,5 @@
 // Node 18+ ile çalışır: node fetch-free.mjs
-import { writeFile, mkdir, rm } from "node:fs/promises";
+import { writeFile, readFile, mkdir, rm } from "node:fs/promises";
 
 const key = process.env.ITAD_API_KEY;
 if (!key) throw new Error("ITAD_API_KEY tanımlı değil");
@@ -81,6 +81,25 @@ async function steamSearch(title) {
   } catch { return null; }
 }
 
+// Epic'te (ITAD/Steam'de bilgisi olmayan) oyunlar için: Epic mağaza araması (en iyi çaba)
+const EPIC_TAGS = { 1216: "Aksiyon", 1218: "Korku", 1117: "Macera", 1298: "Bulmaca", 1212: "Yarış", 1367: "RPG" };
+async function epicLookup(title) {
+  try {
+    const query = `query s($k:String,$c:String!,$l:String){Catalog{searchStore(keywords:$k,country:$c,locale:$l,count:5){elements{title description tags{id}}}}}`;
+    const r = await fetch("https://store.epicgames.com/graphql", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0" },
+      body: JSON.stringify({ query, variables: { k: title, c: "TR", l: "en-US" } }),
+    });
+    const j = await r.json();
+    return j.data?.Catalog?.searchStore?.elements?.find((e) => norm(e.title) === norm(title)) || null;
+  } catch { return null; }
+}
+
+// Elle düzeltme: turler.json içine { "Oyun Adı": ["Nişancı", "Tek kişilik"] } yazılır
+let overrides = {};
+try { overrides = JSON.parse(await readFile("turler.json", "utf8")); } catch {}
+
 const games = [];
 let saved = 0;
 for (const g of list.slice(0, 25)) {
@@ -124,10 +143,24 @@ for (const g of list.slice(0, 25)) {
     single = [...hay, ...cats].some((t) => /single-?player/.test(t));
     multi = [...hay, ...cats].some((t) => /multi-?player|co-?op|pvp|mmo/.test(t));
   }
-  const horror = genres.includes("Korku");
-  const labels = pack ? ["Pack"] : [...genres.slice(0, 2), single && "Tek kişilik", multi && "Çok oyunculu"].filter(Boolean);
-  const mood = pack ? "genel" : horror ? "korku" : single ? "tekli" : multi ? "coklu" : "genel";
-  console.log("TÜR:", g.title, "→", labels.join(" / ") || "bilinmiyor", `(müzik: ${mood}) | tip:${g.type} appid:${appid ?? "-"} etiket:${(info?.tags || []).join(",") || "-"}`);
+  let epic = "-";
+  if (!pack && !genres.length) {
+    const el = await epicLookup(g.title);
+    epic = el ? "bulundu" : "yok";
+    if (el) {
+      const text = `${el.title} ${el.description || ""}`.toLowerCase();
+      const names = [...(el.tags || []).map((t) => EPIC_TAGS[t.id]).filter(Boolean), ...GENRES.filter(([, re]) => re.test(text)).map(([n]) => n)];
+      const order = (n) => GENRES.findIndex(([x]) => x === n);
+      genres = [...new Set(names)].sort((x, y) => order(x) - order(y));
+      single ||= /single-?player/.test(text);
+      multi ||= /multi-?player|co-?op|pvp|\bmmo/.test(text);
+    }
+  }
+  const ov = Object.entries(overrides).find(([k]) => norm(k) === norm(g.title))?.[1];
+  const labels = ov ? [...ov] : pack ? ["Pack"] : [...genres.slice(0, 2), single && "Tek kişilik", multi && "Çok oyunculu"].filter(Boolean);
+  const has = (x) => labels.includes(x);
+  const mood = pack ? "genel" : has("Korku") ? "korku" : has("Tek kişilik") ? "tekli" : has("Çok oyunculu") ? "coklu" : "genel";
+  console.log("TÜR:", g.title, "→", labels.join(" / ") || "bilinmiyor", `(müzik: ${mood}) | elle:${ov ? "evet" : "-"} epic:${epic} tip:${g.type} appid:${appid ?? "-"} etiket:${(info?.tags || []).join(",") || "-"}`);
 
   games.push({
     title: g.title, type: g.type, shop: g.deal.shop.name,
