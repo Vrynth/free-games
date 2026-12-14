@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T11:50:21.860Z",
+  "updated": "2026-12-14T03:20:06.944Z",
   "games": [
     {
       "title": "Skull and Bones Deluxe Edition",
@@ -96,8 +96,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 1237.91,
-        "amountInt": 123791,
+        "amount": 1240.07,
+        "amountInt": 124007,
         "currency": "TRY"
       },
       "expiry": "2026-12-25T19:00:00+01:00",
@@ -115,8 +115,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 127.37,
-        "amountInt": 12737,
+        "amount": 127.59,
+        "amountInt": 12759,
         "currency": "TRY"
       },
       "expiry": "2026-12-17T10:00:00+01:00",
