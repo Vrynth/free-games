@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16T23:46:29.609Z",
+  "updated": "2026-12-17T04:45:55.748Z",
   "games": [
     {
       "title": "Courier of the Dead",
@@ -95,8 +95,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 1241.47,
-        "amountInt": 124147,
+        "amount": 1241.54,
+        "amountInt": 124154,
         "currency": "TRY"
       },
       "expiry": "2026-12-25T19:00:00+01:00",
