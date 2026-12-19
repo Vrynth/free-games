@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-18T21:38:04.521Z",
+  "updated": "2026-12-19T03:58:24.078Z",
   "games": [
     {
       "title": "HITMAN WOA - The Undying Pack Free For Limited Time",
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 153.75,
-        "amountInt": 15375,
+        "amount": 153.66,
+        "amountInt": 15366,
         "currency": "TRY"
       },
       "expiry": "2026-12-19T19:00:00+01:00",
@@ -25,8 +25,8 @@
       "type": "game",
       "shop": "Steam",
       "regular": {
-        "amount": 50.91,
-        "amountInt": 5091,
+        "amount": 50.88,
+        "amountInt": 5088,
         "currency": "TRY"
       },
       "expiry": "2026-12-20T17:00:00+01:00",
@@ -68,8 +68,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 205.17,
-        "amountInt": 20517,
+        "amount": 205.06,
+        "amountInt": 20506,
         "currency": "TRY"
       },
       "expiry": "2027-01-04T19:00:00+01:00",
@@ -87,8 +87,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 205.17,
-        "amountInt": 20517,
+        "amount": 205.06,
+        "amountInt": 20506,
         "currency": "TRY"
       },
       "expiry": "2027-01-04T19:00:00+01:00",
@@ -178,8 +178,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 1244.39,
-        "amountInt": 124439,
+        "amount": 1243.7,
+        "amountInt": 124370,
         "currency": "TRY"
       },
       "expiry": "2026-12-25T19:00:00+01:00",
