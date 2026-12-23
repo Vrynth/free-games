@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T04:54:04.401Z",
+  "updated": "2026-12-23T13:09:49.569Z",
   "games": [
     {
       "title": "Dungeon Clawler",
@@ -27,8 +27,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 193.12,
-        "amountInt": 19312,
+        "amount": 193.1,
+        "amountInt": 19310,
         "currency": "TRY"
       },
       "expiry": "2026-12-28T18:00:00+01:00",
@@ -46,8 +46,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 205.48,
-        "amountInt": 20548,
+        "amount": 205.46,
+        "amountInt": 20546,
         "currency": "TRY"
       },
       "expiry": "2027-01-04T19:00:00+01:00",
@@ -65,8 +65,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 205.48,
-        "amountInt": 20548,
+        "amount": 205.46,
+        "amountInt": 20546,
         "currency": "TRY"
       },
       "expiry": "2027-01-04T19:00:00+01:00",
@@ -156,8 +156,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 1246.27,
-        "amountInt": 124627,
+        "amount": 1246.14,
+        "amountInt": 124614,
         "currency": "TRY"
       },
       "expiry": "2026-12-25T19:00:00+01:00",
