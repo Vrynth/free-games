@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T22:36:45.391Z",
+  "updated": "2026-12-24T04:58:57.052Z",
   "games": [
     {
       "title": "Fortune Seller",
@@ -27,8 +27,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 193.09,
-        "amountInt": 19309,
+        "amount": 193.54,
+        "amountInt": 19354,
         "currency": "TRY"
       },
       "expiry": "2026-12-28T18:00:00+01:00",
@@ -46,8 +46,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 205.45,
-        "amountInt": 20545,
+        "amount": 205.92,
+        "amountInt": 20592,
         "currency": "TRY"
       },
       "expiry": "2027-01-04T19:00:00+01:00",
@@ -65,8 +65,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 205.45,
-        "amountInt": 20545,
+        "amount": 205.92,
+        "amountInt": 20592,
         "currency": "TRY"
       },
       "expiry": "2027-01-04T19:00:00+01:00",
@@ -156,8 +156,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 1246.07,
-        "amountInt": 124607,
+        "amount": 1248.97,
+        "amountInt": 124897,
         "currency": "TRY"
       },
       "expiry": "2026-12-25T19:00:00+01:00",
