@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T22:30:38.114Z",
+  "updated": "2026-12-25T04:47:00.612Z",
   "games": [
     {
       "title": "Sea of Stars",
@@ -28,8 +28,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 193.65,
-        "amountInt": 19365,
+        "amount": 193.59,
+        "amountInt": 19359,
         "currency": "TRY"
       },
       "expiry": "2026-12-28T18:00:00+01:00",
@@ -47,8 +47,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 206.04,
-        "amountInt": 20604,
+        "amount": 205.98,
+        "amountInt": 20598,
         "currency": "TRY"
       },
       "expiry": "2027-01-04T19:00:00+01:00",
@@ -66,8 +66,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 206.04,
-        "amountInt": 20604,
+        "amount": 205.98,
+        "amountInt": 20598,
         "currency": "TRY"
       },
       "expiry": "2027-01-04T19:00:00+01:00",
@@ -157,8 +157,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 1249.68,
-        "amountInt": 124968,
+        "amount": 1249.29,
+        "amountInt": 124929,
         "currency": "TRY"
       },
       "expiry": "2026-12-25T19:00:00+01:00",
