@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T04:55:30.413Z",
+  "updated": "2026-12-28T15:39:50.274Z",
   "games": [
     {
       "title": "Two Skateboards Driving Simulator",
@@ -86,8 +86,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 193.75,
-        "amountInt": 19375,
+        "amount": 193.68,
+        "amountInt": 19368,
         "currency": "TRY"
       },
       "expiry": "2026-12-28T18:00:00+01:00",
@@ -105,8 +105,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 206.15,
-        "amountInt": 20615,
+        "amount": 206.07,
+        "amountInt": 20607,
         "currency": "TRY"
       },
       "expiry": "2027-01-04T19:00:00+01:00",
@@ -124,8 +124,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 206.15,
-        "amountInt": 20615,
+        "amount": 206.07,
+        "amountInt": 20607,
         "currency": "TRY"
       },
       "expiry": "2027-01-04T19:00:00+01:00",
