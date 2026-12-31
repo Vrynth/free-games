@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-31T05:08:31.867Z",
+  "updated": "2026-12-31T13:56:15.841Z",
   "games": [
     {
       "title": "Another Crab's Treasure",
@@ -82,8 +82,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 206.75,
-        "amountInt": 20675,
+        "amount": 206.82,
+        "amountInt": 20682,
         "currency": "TRY"
       },
       "expiry": "2027-01-04T19:00:00+01:00",
@@ -101,8 +101,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 206.75,
-        "amountInt": 20675,
+        "amount": 206.82,
+        "amountInt": 20682,
         "currency": "TRY"
       },
       "expiry": "2027-01-04T19:00:00+01:00",
