@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-02T04:57:30.016Z",
+  "updated": "2027-01-02T13:04:36.534Z",
   "games": [
     {
       "title": "PAYDAY 3",
@@ -62,8 +62,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 206.83,
-        "amountInt": 20683,
+        "amount": 206.66,
+        "amountInt": 20666,
         "currency": "TRY"
       },
       "expiry": "2027-01-04T19:00:00+01:00",
@@ -81,8 +81,8 @@
       "type": "dlc",
       "shop": "Steam",
       "regular": {
-        "amount": 206.83,
-        "amountInt": 20683,
+        "amount": 206.66,
+        "amountInt": 20666,
         "currency": "TRY"
       },
       "expiry": "2027-01-04T19:00:00+01:00",
